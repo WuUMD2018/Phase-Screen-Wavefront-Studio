@@ -1,4 +1,73 @@
-# Wavefront Studio
+# Phase-Screen Wavefront Studio
+
+This derivative connects the atmospheric propagation simulator below to **plenoptic**
+and **Shack–Hartmann** wavefront sensors. The coherent plenoptic implementation is
+reused from [Plenoptic-Sensor-in-Python](https://github.com/WuUMD2018/Plenoptic-Sensor-in-Python).
+Original propagation modules and Git history are preserved. Source revisions and
+licenses are recorded in [UPSTREAM_SOURCES.json](UPSTREAM_SOURCES.json).
+
+## Start the integrated GUI
+
+On Windows, double-click **run_wavefront_studio.bat**. It creates a local environment
+and installs dependencies if needed. Or use Python 3.10+ with Tk:
+
+```bash
+python -m pip install -r requirements-wfs.txt
+python wavefront_gui.py
+```
+
+1. Configure and run the phase-screen simulation.
+2. Click **Sample with wavefront sensor…**. The dialog freezes one completed
+   realization at its center wavelength, including the distorted amplitude and phase.
+3. Choose **Plenoptic** or **Shack–Hartmann**, and set objective diameter/focal length,
+   shared MLA pitch/focal length, detector pixel pitch and detector/pupil grids.
+4. Set the telescope **maximum magnification** and move its **1–100% slider**,
+   or click **Fit beam to shared window**. Both sensors receive the same scaled field.
+5. **Compare both sensors** displays detector images, truth, reconstructed phase,
+   residuals, and RMS phase/OPD errors. **Automated design** evaluates eight shared
+   hardware/scale candidates and applies the best eligible configuration.
+6. **Export comparison…** saves settings, diagnostics, numeric arrays and plots in ZIP.
+
+The integrated interface is Tk-based. The preserved upstream Qt application under
+`plenoptic_studio` remains optional and requires its own PySide6 dependency.
+
+## Reproducible headless experiment
+
+```bash
+python wavefront_demo.py --output results/demo --seed 42
+python wavefront_demo.py --output results/design --seed 42 --design --max-nfev 35
+python -m pip install -r requirements-dev.txt
+python -m pytest tests -q
+```
+
+This propagates an actual seeded field through the original phase-screen engine,
+samples both sensors, and writes `receiver.npz`, `metrics.json`, and `comparison.zip`.
+`requirements-tested.txt` records the tested environment; `requirements-wfs.txt`
+specifies portable supported dependency ranges.
+
+## Interpretation
+
+Both inverses use detector measurements and a **calibrated pupil-amplitude prior**;
+neither receives ground-truth phase or generating phase coefficients. Both fit 20
+nonpiston Zernike modes. Arbitrary turbulence is propagated without projecting the
+input into those modes, so high-order distortion contributes to the reported error.
+
+Conventional RMS is evaluated on the **original receiver grid** over the common
+illuminated, transmitted pupil. Only piston is removed; tilt and defocus remain.
+Wrapped phase RMS is reported separately. Vortices, disconnected illumination or
+phase-loop inconsistencies can make conventional unwrapped RMS unavailable.
+
+This is an idealized, noiseless simulation. Plenoptic propagation is coherent scalar
+paraxial diffraction. Shack–Hartmann uses independent lenslet focal spots with
+finite detector cells; cross-cell leakage and inter-lenslet interference are not
+included. The design search minimizes mean phase RMS for this one simulated
+realization, subject to coverage and observability checks. It is neither a global
+optimum nor experimental validation. Read [the sensor model notes](docs/SENSOR_MODELS.md)
+for the optical geometry, assumptions, search limits and diagnostics.
+
+---
+
+## Original Wavefront Studio
 
 Wavefront Studio is a Python desktop app and simulation library for laser
 propagation through atmospheric turbulence. Generate randomized phase screens,

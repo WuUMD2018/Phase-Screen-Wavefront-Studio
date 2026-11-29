@@ -1,0 +1,632 @@
+{
+  "hardware": {
+    "objective_diameter_mm": 1.2,
+    "objective_focal_mm": 80.0,
+    "mla_pitch_um": 150.0,
+    "mla_focal_mm": 5.0,
+    "pixel_um": 5.0,
+    "camera_pixels": 256,
+    "pupil_resolution": 96
+  },
+  "magnification": 0.008546303478394846,
+  "metadata": {
+    "captured_power_fraction": 0.9995592198140081,
+    "support_coverage": 1.0,
+    "sampled_power_fraction": 0.9982341935962924,
+    "pupil_step_m": 1.3333333333333332e-05,
+    "source_step_m": 0.0016707970705120978,
+    "near_nyquist_edge_fraction": 0.0,
+    "observable_diameter_m": 0.0012,
+    "telescope_model": "U_sensor(x,y) = U_receiver(x/M,y/M)/M; ideal geometric relay",
+    "receiver_label": "Turbulent receiver, seed 42",
+    "receiver": {
+      "source_parameters": {
+        "wavelength": 1.55e-06,
+        "length": 1000,
+        "n_screens": 4,
+        "n": 256,
+        "waist": 0.03,
+        "margin": 6.0,
+        "extra_spread_angle": 1e-05,
+        "subharmonics": 4,
+        "seed": 42,
+        "spectrum": {
+          "cn2": 1e-15,
+          "model": "modified_atmosphere",
+          "inner_scale": 0.01,
+          "outer_scale": 30.0,
+          "alpha": 3.6666666666666665,
+          "mu_x": 1.0,
+          "mu_y": 1.0
+        },
+        "whiten": false,
+        "absorber_start": null
+      },
+      "source_warnings": []
+    },
+    "wavelength_m": 1.55e-06,
+    "elapsed_s": 1.5514724000240676,
+    "display_phase": "continuous",
+    "model": "central-wavelength scalar paraxial; noiseless ideal lenses; calibrated pupil amplitude; 20 nonpiston Zernike modes",
+    "metric_note": "Native receiver grid; piston only. No tilt/defocus removal or truth-based phase initialization.",
+    "max_nfev": 30
+  },
+  "warnings": [],
+  "sensors": {
+    "plenoptic": {
+      "metrics": {
+        "rms_rad": 0.13836497365719452,
+        "wrapped_rms_rad": 0.13836530243967193,
+        "opd_rms_nm": 34.133277737899704,
+        "coverage": 1.0,
+        "evaluated_samples": 4669,
+        "unwrapped_rms_available": true,
+        "unwrapped_rms_reason": "",
+        "piston_only": true,
+        "phase_metric_weighting": "uniform area; threshold intensity > 0.001 peak",
+        "captured_power_fraction": 0.9995592198140081,
+        "evaluation_grid": "original receiver grid, before telescope resampling"
+      },
+      "diagnostics": {
+        "optimizer_success": true,
+        "optimizer_message": "`ftol` termination condition is satisfied.",
+        "optimizer_evaluations": 8,
+        "image_fit_error": 0.022353888946795932,
+        "jacobian_condition": 37.28844997366195,
+        "initialization": "image-selected defocus seed 1 rad",
+        "recovered_vortex_charge": 0,
+        "charge_candidates": [
+          0
+        ],
+        "charge_template_residuals": {
+          "0": 0.19047805926955955
+        },
+        "charge_fits": [
+          {
+            "charge": 0,
+            "image_fit_error": 0.022353888946795932,
+            "optimizer_success": true,
+            "optimizer_evaluations": 8
+          }
+        ],
+        "charge_search_exact_fit_early_stop": false,
+        "charge_search_complete": true,
+        "charge_search_note": "Discrete image-only model selection over the listed charges; an exact numerical fit does not establish uniqueness.",
+        "total_optimizer_evaluations": 8,
+        "sensor": "plenoptic",
+        "reconstruction_modes": 20,
+        "amplitude_prior": "Calibrated incident pupil amplitude; generating phase is not supplied to inverse",
+        "camera_pixels": 256,
+        "camera_extent_m": 0.0012799999999999999,
+        "camera_edge_energy_fraction": 4.564746026047839e-05,
+        "camera_power_fraction": 0.9996010709747359,
+        "objective_nyquist_halfwidth_m": 0.004650000000000014,
+        "reconstruction_valid": true,
+        "model": "Monochromatic scalar paraxial objective Fourier transform, Fresnel to MLA, ideal lenslets, Fresnel to camera; midpoint pixel sampling"
+      },
+      "warnings": [
+        "The objective clips the specified beam; metrics use only the transmitted circular pupil."
+      ]
+    },
+    "shack_hartmann": {
+      "metrics": {
+        "rms_rad": 0.16085841449940302,
+        "wrapped_rms_rad": 0.16085887690362435,
+        "opd_rms_nm": 39.68218829853275,
+        "coverage": 1.0,
+        "evaluated_samples": 4669,
+        "unwrapped_rms_available": true,
+        "unwrapped_rms_reason": "",
+        "piston_only": true,
+        "phase_metric_weighting": "uniform area; threshold intensity > 0.001 peak",
+        "captured_power_fraction": 0.9995592198140081,
+        "evaluation_grid": "original receiver grid, before telescope resampling"
+      },
+      "diagnostics": {
+        "sensor": "shack_hartmann",
+        "reconstruction_modes": 20,
+        "reconstruction_valid": true,
+        "modal_rank": 20,
+        "modal_condition": 22.210562727034855,
+        "valid_lenslets": 37,
+        "illuminated_lenslets": 69,
+        "measured_pupil_power_fraction": 0.9965774619460246,
+        "camera_power_fraction": 0.8681137132574717,
+        "slope_residual_rad_per_m": 127.65550131638449,
+        "camera_pixels": 256,
+        "camera_extent_m": 0.0012799999999999999,
+        "camera_edge_energy_fraction": 0.00011983350266553394,
+        "lenslets": [
+          {
+            "x_m": -0.0003,
+            "y_m": -0.0006,
+            "flux_fraction": 5.730456073105211e-06,
+            "edge_fraction": 0.11160339746396997,
+            "usable": false
+          },
+          {
+            "x_m": -0.00015,
+            "y_m": -0.0006,
+            "flux_fraction": 6.74453332619507e-05,
+            "edge_fraction": 0.07581368315870651,
+            "usable": false
+          },
+          {
+            "x_m": 0.0,
+            "y_m": -0.0006,
+            "flux_fraction": 5.586558965706194e-05,
+            "edge_fraction": 0.0739874902633455,
+            "usable": false
+          },
+          {
+            "x_m": 0.00015,
+            "y_m": -0.0006,
+            "flux_fraction": 2.595591711698401e-05,
+            "edge_fraction": 0.07128415177440306,
+            "usable": false
+          },
+          {
+            "x_m": 0.0003,
+            "y_m": -0.0006,
+            "flux_fraction": 5.629354115014212e-06,
+            "edge_fraction": 0.11023251671314405,
+            "usable": false
+          },
+          {
+            "x_m": -0.00045,
+            "y_m": -0.00045,
+            "flux_fraction": 2.1994581052013294e-05,
+            "edge_fraction": 0.04358870202417697,
+            "usable": true
+          },
+          {
+            "x_m": -0.0003,
+            "y_m": -0.00045,
+            "flux_fraction": 0.00020570768177383404,
+            "edge_fraction": 0.023603329725491395,
+            "usable": true
+          },
+          {
+            "x_m": -0.00015,
+            "y_m": -0.00045,
+            "flux_fraction": 0.0010583609041661104,
+            "edge_fraction": 0.02626779322425654,
+            "usable": true
+          },
+          {
+            "x_m": 0.0,
+            "y_m": -0.00045,
+            "flux_fraction": 0.0023889107970204142,
+            "edge_fraction": 0.019905450777227607,
+            "usable": true
+          },
+          {
+            "x_m": 0.00015,
+            "y_m": -0.00045,
+            "flux_fraction": 0.0012875654828681886,
+            "edge_fraction": 0.0204829974026306,
+            "usable": true
+          },
+          {
+            "x_m": 0.0003,
+            "y_m": -0.00045,
+            "flux_fraction": 0.00021210907194002185,
+            "edge_fraction": 0.02095633193569091,
+            "usable": true
+          },
+          {
+            "x_m": 0.00045,
+            "y_m": -0.00045,
+            "flux_fraction": 1.914594544043759e-05,
+            "edge_fraction": 0.04591053993805749,
+            "usable": true
+          },
+          {
+            "x_m": -0.0006,
+            "y_m": -0.0003,
+            "flux_fraction": 6.523736120091738e-06,
+            "edge_fraction": 0.10967981388417558,
+            "usable": false
+          },
+          {
+            "x_m": -0.00045,
+            "y_m": -0.0003,
+            "flux_fraction": 0.0003024761131589126,
+            "edge_fraction": 0.021446545853185506,
+            "usable": true
+          },
+          {
+            "x_m": -0.0003,
+            "y_m": -0.0003,
+            "flux_fraction": 0.003413930549097739,
+            "edge_fraction": 0.020017565784445468,
+            "usable": true
+          },
+          {
+            "x_m": -0.00015,
+            "y_m": -0.0003,
+            "flux_fraction": 0.01826134046846698,
+            "edge_fraction": 0.01737720991887437,
+            "usable": true
+          },
+          {
+            "x_m": 0.0,
+            "y_m": -0.0003,
+            "flux_fraction": 0.030962531825702945,
+            "edge_fraction": 0.01826524206394775,
+            "usable": true
+          },
+          {
+            "x_m": 0.00015,
+            "y_m": -0.0003,
+            "flux_fraction": 0.015511346095235903,
+            "edge_fraction": 0.017317504421933583,
+            "usable": true
+          },
+          {
+            "x_m": 0.0003,
+            "y_m": -0.0003,
+            "flux_fraction": 0.002690843763704694,
+            "edge_fraction": 0.021522029145089716,
+            "usable": true
+          },
+          {
+            "x_m": 0.00045,
+            "y_m": -0.0003,
+            "flux_fraction": 0.000254714902364269,
+            "edge_fraction": 0.018511686689039908,
+            "usable": true
+          },
+          {
+            "x_m": 0.0006,
+            "y_m": -0.0003,
+            "flux_fraction": 1.5050052432632543e-06,
+            "edge_fraction": 0.11017915303661774,
+            "usable": false
+          },
+          {
+            "x_m": -0.0006,
+            "y_m": -0.00015,
+            "flux_fraction": 5.1427988200939786e-05,
+            "edge_fraction": 0.07775505598511911,
+            "usable": false
+          },
+          {
+            "x_m": -0.00045,
+            "y_m": -0.00015,
+            "flux_fraction": 0.0014004943380071897,
+            "edge_fraction": 0.017287774978705706,
+            "usable": true
+          },
+          {
+            "x_m": -0.0003,
+            "y_m": -0.00015,
+            "flux_fraction": 0.01413763030222761,
+            "edge_fraction": 0.019041473763840133,
+            "usable": true
+          },
+          {
+            "x_m": -0.00015,
+            "y_m": -0.00015,
+            "flux_fraction": 0.06450790837372447,
+            "edge_fraction": 0.01768642905487705,
+            "usable": true
+          },
+          {
+            "x_m": 0.0,
+            "y_m": -0.00015,
+            "flux_fraction": 0.10140541538481627,
+            "edge_fraction": 0.018489732235068446,
+            "usable": true
+          },
+          {
+            "x_m": 0.00015,
+            "y_m": -0.00015,
+            "flux_fraction": 0.04808025737395534,
+            "edge_fraction": 0.01684663437213496,
+            "usable": true
+          },
+          {
+            "x_m": 0.0003,
+            "y_m": -0.00015,
+            "flux_fraction": 0.009385162276629243,
+            "edge_fraction": 0.019654363555753118,
+            "usable": true
+          },
+          {
+            "x_m": 0.00045,
+            "y_m": -0.00015,
+            "flux_fraction": 0.0010126793931671055,
+            "edge_fraction": 0.018255452386585214,
+            "usable": true
+          },
+          {
+            "x_m": 0.0006,
+            "y_m": -0.00015,
+            "flux_fraction": 1.2363131746596736e-05,
+            "edge_fraction": 0.06205040726657596,
+            "usable": false
+          },
+          {
+            "x_m": -0.0006,
+            "y_m": 0.0,
+            "flux_fraction": 5.819422200110626e-05,
+            "edge_fraction": 0.07416430458037426,
+            "usable": false
+          },
+          {
+            "x_m": -0.00045,
+            "y_m": 0.0,
+            "flux_fraction": 0.0019116805838588918,
+            "edge_fraction": 0.018928799977811828,
+            "usable": true
+          },
+          {
+            "x_m": -0.0003,
+            "y_m": 0.0,
+            "flux_fraction": 0.020251388577350857,
+            "edge_fraction": 0.019733279551701233,
+            "usable": true
+          },
+          {
+            "x_m": -0.00015,
+            "y_m": 0.0,
+            "flux_fraction": 0.09605095259701679,
+            "edge_fraction": 0.018717974447580055,
+            "usable": true
+          },
+          {
+            "x_m": 0.0,
+            "y_m": 0.0,
+            "flux_fraction": 0.15155624212420318,
+            "edge_fraction": 0.01927796104089885,
+            "usable": true
+          },
+          {
+            "x_m": 0.00015,
+            "y_m": 0.0,
+            "flux_fraction": 0.06848374501147093,
+            "edge_fraction": 0.01925645755123906,
+            "usable": true
+          },
+          {
+            "x_m": 0.0003,
+            "y_m": 0.0,
+            "flux_fraction": 0.017360906167550868,
+            "edge_fraction": 0.019940112365204987,
+            "usable": true
+          },
+          {
+            "x_m": 0.00045,
+            "y_m": 0.0,
+            "flux_fraction": 0.001958403791865939,
+            "edge_fraction": 0.01981739936019089,
+            "usable": true
+          },
+          {
+            "x_m": 0.0006,
+            "y_m": 0.0,
+            "flux_fraction": 3.9384612385735594e-05,
+            "edge_fraction": 0.057676813228607626,
+            "usable": false
+          },
+          {
+            "x_m": -0.0006,
+            "y_m": 0.00015,
+            "flux_fraction": 1.1703638281793035e-05,
+            "edge_fraction": 0.06853950934992414,
+            "usable": false
+          },
+          {
+            "x_m": -0.00045,
+            "y_m": 0.00015,
+            "flux_fraction": 0.0010294171867056502,
+            "edge_fraction": 0.019320809069863,
+            "usable": true
+          },
+          {
+            "x_m": -0.0003,
+            "y_m": 0.00015,
+            "flux_fraction": 0.010734303959725022,
+            "edge_fraction": 0.019818314093773992,
+            "usable": true
+          },
+          {
+            "x_m": -0.00015,
+            "y_m": 0.00015,
+            "flux_fraction": 0.05689387189409547,
+            "edge_fraction": 0.017214301466313753,
+            "usable": true
+          },
+          {
+            "x_m": 0.0,
+            "y_m": 0.00015,
+            "flux_fraction": 0.10383613687753496,
+            "edge_fraction": 0.01786201532851317,
+            "usable": true
+          },
+          {
+            "x_m": 0.00015,
+            "y_m": 0.00015,
+            "flux_fraction": 0.05526427114760903,
+            "edge_fraction": 0.017579773585524316,
+            "usable": true
+          },
+          {
+            "x_m": 0.0003,
+            "y_m": 0.00015,
+            "flux_fraction": 0.01448005465003055,
+            "edge_fraction": 0.018397527311913686,
+            "usable": true
+          },
+          {
+            "x_m": 0.00045,
+            "y_m": 0.00015,
+            "flux_fraction": 0.0012827315993101968,
+            "edge_fraction": 0.019076204009125575,
+            "usable": true
+          },
+          {
+            "x_m": 0.0006,
+            "y_m": 0.00015,
+            "flux_fraction": 1.6293468962649494e-05,
+            "edge_fraction": 0.06456464051992272,
+            "usable": false
+          },
+          {
+            "x_m": -0.0006,
+            "y_m": 0.0003,
+            "flux_fraction": 1.950568570296773e-06,
+            "edge_fraction": 0.10912634915148356,
+            "usable": false
+          },
+          {
+            "x_m": -0.00045,
+            "y_m": 0.0003,
+            "flux_fraction": 0.00033209845078655047,
+            "edge_fraction": 0.0241192348960253,
+            "usable": true
+          },
+          {
+            "x_m": -0.0003,
+            "y_m": 0.0003,
+            "flux_fraction": 0.0038204210479171686,
+            "edge_fraction": 0.017160693380986136,
+            "usable": true
+          },
+          {
+            "x_m": -0.00015,
+            "y_m": 0.0003,
+            "flux_fraction": 0.017333632156277732,
+            "edge_fraction": 0.01769533453802885,
+            "usable": true
+          },
+          {
+            "x_m": 0.0,
+            "y_m": 0.0003,
+            "flux_fraction": 0.03177565715348778,
+            "edge_fraction": 0.01866586188861752,
+            "usable": true
+          },
+          {
+            "x_m": 0.00015,
+            "y_m": 0.0003,
+            "flux_fraction": 0.018426551355074264,
+            "edge_fraction": 0.016295526782789338,
+            "usable": true
+          },
+          {
+            "x_m": 0.0003,
+            "y_m": 0.0003,
+            "flux_fraction": 0.004097928729040896,
+            "edge_fraction": 0.020155552706284996,
+            "usable": true
+          },
+          {
+            "x_m": 0.00045,
+            "y_m": 0.0003,
+            "flux_fraction": 0.000413170462280972,
+            "edge_fraction": 0.018694009315254778,
+            "usable": true
+          },
+          {
+            "x_m": 0.0006,
+            "y_m": 0.0003,
+            "flux_fraction": 5.365947738892795e-07,
+            "edge_fraction": 0.11381834070847874,
+            "usable": false
+          },
+          {
+            "x_m": -0.00045,
+            "y_m": 0.00045,
+            "flux_fraction": 5.43582159538902e-05,
+            "edge_fraction": 0.04804672185408754,
+            "usable": true
+          },
+          {
+            "x_m": -0.0003,
+            "y_m": 0.00045,
+            "flux_fraction": 0.0005767966259001758,
+            "edge_fraction": 0.01524472888998496,
+            "usable": true
+          },
+          {
+            "x_m": -0.00015,
+            "y_m": 0.00045,
+            "flux_fraction": 0.0014919712465789286,
+            "edge_fraction": 0.02432203539877642,
+            "usable": true
+          },
+          {
+            "x_m": 0.0,
+            "y_m": 0.00045,
+            "flux_fraction": 0.0019473243133844124,
+            "edge_fraction": 0.03175715339163376,
+            "usable": true
+          },
+          {
+            "x_m": 0.00015,
+            "y_m": 0.00045,
+            "flux_fraction": 0.001085492447144617,
+            "edge_fraction": 0.02749934601087778,
+            "usable": true
+          },
+          {
+            "x_m": 0.0003,
+            "y_m": 0.00045,
+            "flux_fraction": 0.00040669009997655153,
+            "edge_fraction": 0.017239397071602047,
+            "usable": true
+          },
+          {
+            "x_m": 0.00045,
+            "y_m": 0.00045,
+            "flux_fraction": 1.8144929383637125e-05,
+            "edge_fraction": 0.04509553592851889,
+            "usable": true
+          },
+          {
+            "x_m": -0.0003,
+            "y_m": 0.0006,
+            "flux_fraction": 7.189410087161965e-06,
+            "edge_fraction": 0.1105058427336566,
+            "usable": false
+          },
+          {
+            "x_m": -0.00015,
+            "y_m": 0.0006,
+            "flux_fraction": 5.1896869287410005e-05,
+            "edge_fraction": 0.07370405287586046,
+            "usable": false
+          },
+          {
+            "x_m": 0.0,
+            "y_m": 0.0006,
+            "flux_fraction": 0.00010047211957758241,
+            "edge_fraction": 0.07500144809266307,
+            "usable": false
+          },
+          {
+            "x_m": 0.00015,
+            "y_m": 0.0006,
+            "flux_fraction": 7.553831306315093e-05,
+            "edge_fraction": 0.07458594210107738,
+            "usable": false
+          },
+          {
+            "x_m": 0.0003,
+            "y_m": 0.0006,
+            "flux_fraction": 9.524645438664304e-06,
+            "edge_fraction": 0.11158452614745396,
+            "usable": false
+          }
+        ],
+        "amplitude_prior": "Calibrated incident pupil amplitude used for flat reference centroids and modal gradient weights",
+        "model": "Independent lenslet Fraunhofer focal spots; finite midpoint detector pixels; reference-subtracted centroids; 20 Zernike modes; inter-lenslet interference and cross-cell leakage neglected"
+      },
+      "warnings": [
+        "32 lenslets were excluded because of edge clipping, spot truncation or low signal."
+      ]
+    }
+  }
+}

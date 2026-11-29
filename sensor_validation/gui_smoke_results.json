@@ -1,0 +1,36 @@
+{
+  "both_sensor_worker": true,
+  "metrics": {
+    "plenoptic": {
+      "rms_rad": 0.00108935635319534,
+      "wrapped_rms_rad": 0.0010893563531953435,
+      "opd_rms_nm": 0.10974729183694616,
+      "coverage": 1.0,
+      "evaluated_samples": 968,
+      "unwrapped_rms_available": true,
+      "unwrapped_rms_reason": "",
+      "piston_only": true,
+      "phase_metric_weighting": "uniform area; threshold intensity > 0.001 peak",
+      "captured_power_fraction": 0.9997510882883345,
+      "evaluation_grid": "original receiver grid, before telescope resampling"
+    },
+    "shack_hartmann": {
+      "rms_rad": 0.03609602095298709,
+      "wrapped_rms_rad": 0.03609602138875563,
+      "opd_rms_nm": 3.636496481670259,
+      "coverage": 1.0,
+      "evaluated_samples": 968,
+      "unwrapped_rms_available": true,
+      "unwrapped_rms_reason": "",
+      "piston_only": true,
+      "phase_metric_weighting": "uniform area; threshold intensity > 0.001 peak",
+      "captured_power_fraction": 0.9997510882883345,
+      "evaluation_grid": "original receiver grid, before telescope resampling"
+    }
+  },
+  "sensor_selection_render": true,
+  "export_worker": true,
+  "all_rejected_candidates_visible": true,
+  "cancellation_preserves_result": true,
+  "close_waits_for_worker": true
+}

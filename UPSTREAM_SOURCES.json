@@ -1,0 +1,14 @@
+{
+  "phase_screen": {
+    "url": "https://github.com/WuUMD2018/Phase-Screen-Code",
+    "commit": "56f4271ea99c2794bdf881f9ee3193112d8623c0",
+    "license": "CC0-1.0",
+    "integration": "Preserved Git history and original simulation modules; new GUI subclasses gui.WavefrontStudio"
+  },
+  "plenoptic": {
+    "url": "https://github.com/WuUMD2018/Plenoptic-Sensor-in-Python",
+    "commit": "ed0b7a3ceea8fdae00073fe90c6d1fcd5675ac8d",
+    "license": "MIT; see third_party/PLENOPTIC_LICENSE",
+    "integration": "Unmodified plenoptic_studio package vendored; wfs_models extends OpticalModel for measured complex receiver fields and explicit detector size"
+  }
+}

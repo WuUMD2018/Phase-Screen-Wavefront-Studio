@@ -1,0 +1,5 @@
+-r requirements.txt
+scipy>=1.11,<2
+
+# The integrated GUI uses Python's bundled Tk. PySide6 is needed only if you
+# separately launch the preserved upstream plenoptic_studio Qt application.
