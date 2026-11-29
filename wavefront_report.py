@@ -75,9 +75,13 @@ def main():
     archive = folder / "benchmark_data.zip"
     files = [folder/name for name in ("results.json", "sensitivity.json", "transfer_validation.json")]
     script_snapshot = folder / "benchmark_script_executed.py"
-    if script_snapshot.exists():
-        assert hashlib.sha256(script_snapshot.read_bytes()).hexdigest() == report["code_fingerprints"]["wavefront_benchmark.py"]
-        files.append(script_snapshot)
+    executed_hash = report["code_fingerprints"]["wavefront_benchmark.py"]
+    if not script_snapshot.exists() or hashlib.sha256(script_snapshot.read_bytes()).hexdigest() != executed_hash:
+        current_script = Path("wavefront_benchmark.py").read_bytes()
+        if hashlib.sha256(current_script).hexdigest() != executed_hash:
+            raise ValueError("The executed benchmark script is unavailable; preserve its exact source before packaging.")
+        script_snapshot.write_bytes(current_script)
+    files.append(script_snapshot)
     files += sorted((folder / "cases").glob("*.json"))
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as output:
         for path in files:
