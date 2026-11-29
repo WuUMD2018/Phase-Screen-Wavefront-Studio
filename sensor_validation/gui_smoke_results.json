@@ -15,9 +15,9 @@
       "evaluation_grid": "original receiver grid, before telescope resampling"
     },
     "shack_hartmann": {
-      "rms_rad": 0.03609602095298709,
-      "wrapped_rms_rad": 0.03609602138875563,
-      "opd_rms_nm": 3.636496481670259,
+      "rms_rad": 0.0029512001163655164,
+      "wrapped_rms_rad": 0.002951200116367568,
+      "opd_rms_nm": 0.2973188888006765,
       "coverage": 1.0,
       "evaluated_samples": 968,
       "unwrapped_rms_available": true,

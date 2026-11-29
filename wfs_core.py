@@ -6,7 +6,7 @@ Ground truth is used only by evaluation and the explicitly supervised design sea
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field as dataclass_field, replace
+from dataclasses import asdict, dataclass, field as dataclass_field
 import io
 import json
 from pathlib import Path
@@ -363,77 +363,112 @@ def compare_sensors(receiver, hardware, magnification, max_nfev=25,
                       warnings, metadata, receiver.axis_m.copy(), np.angle(receiver.field), pupil.native_mask)
 
 
-def auto_design(receiver, hardware, max_magnification, max_nfev=15, progress=None, cancel=None):
-    """Best of eight explicitly bounded shared-hardware designs on this realization.
+def _design_candidates(hardware):
+    """Include the manual fit, then a bounded search with finer pupil sampling."""
+    candidates = [(hardware, .80, "current hardware / manual beam fit")]
+    variants = [({}, "refined pupil"),
+                ({"objective_focal_mm": hardware.objective_focal_mm*1.5}, "longer objective"),
+                ({"mla_focal_mm": hardware.mla_focal_mm*.75}, "shorter MLA"),
+                ({"mla_pitch_um": hardware.mla_pitch_um*1.25}, "larger lenslets"),
+                ({"mla_focal_mm": hardware.mla_focal_mm*.5}, "short MLA"),
+                ({"mla_pitch_um": hardware.mla_pitch_um*1.25,
+                  "mla_focal_mm": hardware.mla_focal_mm*.5}, "larger lenslets / short MLA")]
+    seen = {(tuple(asdict(hardware).values()), .80)}
+    for changes, label in variants:
+        values = {**asdict(hardware), "pupil_resolution": 128, **changes}
+        for fill in (.70, .80, .90):
+            key = (tuple(values.values()), fill)
+            if key not in seen:
+                seen.add(key)
+                candidates.append((values, fill, label))
+    return candidates
+
+
+def auto_design(receiver, hardware, max_magnification, max_nfev=75, progress=None, cancel=None):
+    """Best of up to 19 explicitly bounded shared-hardware designs on this realization.
 
     Minimize mean *native unwrapped phase RMS* across both sensors, requiring
     >=99% illuminated support and >=98% power. Truth scores the design, never the inverse.
     """
     maximum = _positive(max_magnification, "Maximum telescope magnification")
-    variants = [{}, {"objective_focal_mm": hardware.objective_focal_mm*1.5},
-                {"mla_focal_mm": hardware.mla_focal_mm*.75},
-                {"mla_pitch_um": hardware.mla_pitch_um*1.25}]
+    if isinstance(max_nfev, bool) or not isinstance(max_nfev, (int, np.integer)) or not 1 <= max_nfev <= 100:
+        raise ValueError("Inverse iterations must be an integer in [1, 100].")
+    variants = _design_candidates(hardware)
     candidates, best, best_score = [], None, float("inf")
-    for changes in variants:
+    for values, fill, label in variants:
         _cancel(cancel)
+        row = {"candidate": len(candidates)+1,
+               "hardware": asdict(values) if isinstance(values, Hardware) else values,
+               "magnification": None, "fill_target": fill, "label": label,
+               "eligible": False, "score": None, "status": "pending"}
         try:
-            hw = replace(hardware, **changes)
+            hw = values if isinstance(values, Hardware) else Hardware(**values)
         except ValueError as exc:
-            for fill in (.70, .90):
-                candidates.append({"candidate": len(candidates)+1, "hardware": {**asdict(hardware), **changes},
-                                   "magnification": None, "fill_target": fill, "eligible": False,
-                                   "score": None, "status": f"rejected: invalid hardware: {exc}"})
-            continue
-        for fill in (.70, .90):
-            _cancel(cancel)
-            m = min(maximum, suggested_magnification(receiver, hw, fill))
-            row = {"candidate": len(candidates)+1, "hardware": asdict(hw), "magnification": m,
-                   "fill_target": fill, "eligible": False, "score": None, "status": "pending"}
-            if progress:
-                progress(f"Design {row['candidate']}/8: shared hardware, beam fill {fill:.0%}…")
-            try:
-                result = compare_sensors(receiver, hw, m, max_nfev, progress=progress, cancel=cancel)
-                row["metrics"] = {s: r.metrics for s,r in result.results.items()}
-                row["diagnostics"] = {s: r.diagnostics for s,r in result.results.items()}
-                row["warnings"] = result.warnings + [w for r in result.results.values() for w in r.warnings]
-                rms = [r.metrics["rms_rad"] for r in result.results.values()]
-                if result.metadata["support_coverage"] < .99 or result.metadata["captured_power_fraction"] < .98:
-                    row["status"] = "rejected: aperture/window cropping"
-                elif any(v is None for v in rms):
-                    row["status"] = "rejected: no continuous phase reference"
-                else:
-                    failures = []
-                    for sensor, estimate in result.results.items():
-                        diag = estimate.diagnostics
-                        if not diag.get("reconstruction_valid", True) or diag.get("modal_rank", 20) < 20:
-                            failures.append(f"{sensor}: insufficient modal observability")
-                        if diag.get("modal_condition", 0) > 1e8 or diag.get("jacobian_condition", 0) > 1e8:
-                            failures.append(f"{sensor}: ill-conditioned inverse")
-                        if not diag.get("optimizer_success", True) and diag.get("image_fit_error", 1) > 1e-6:
-                            failures.append(f"{sensor}: inverse did not converge")
-                        if diag.get("measured_pupil_power_fraction", 1) < .9:
-                            failures.append(f"{sensor}: fewer than 90% of pupil power measured")
-                        if diag.get("camera_power_fraction", 1) > 1.05:
-                            failures.append(f"{sensor}: detector sampling overcounts optical power")
-                    if failures:
-                        row["status"] = "rejected: " + "; ".join(failures)
-                    else:
-                        score = float(np.mean(rms))
-                        row.update(eligible=True, score=score, status="evaluated")
-                        if score < best_score:
-                            best, best_score = result, score
-            except CancelledError:
-                raise
-            except (ValueError, np.linalg.LinAlgError) as exc:
-                row["status"] = f"rejected: {exc}"
+            row["status"] = f"rejected: invalid hardware: {exc}"
             candidates.append(row)
+            continue
+        m = min(maximum, suggested_magnification(receiver, hw, fill))
+        row["magnification"] = m
+        if progress:
+            progress(f"Design {row['candidate']}/{len(variants)}: {label}, beam fill {fill:.0%}…")
+        try:
+            _cancel(cancel)
+            result = compare_sensors(receiver, hw, m, max_nfev, progress=progress, cancel=cancel)
+            row["metrics"] = {s: r.metrics for s,r in result.results.items()}
+            row["diagnostics"] = {s: r.diagnostics for s,r in result.results.items()}
+            row["sampling"] = {key: result.metadata.get(key) for key in
+                               ("support_coverage", "captured_power_fraction", "sampled_power_fraction",
+                                "near_nyquist_edge_fraction", "pupil_step_m")}
+            row["warnings"] = result.warnings + [w for r in result.results.values() for w in r.warnings]
+            rms = [r.metrics["rms_rad"] for r in result.results.values()]
+            failures = []
+            captured = result.metadata["captured_power_fraction"]
+            if result.metadata["support_coverage"] < .99 or captured < .98:
+                failures.append("aperture/window cropping")
+            if any(v is None or not np.isfinite(v) for v in rms):
+                failures.append("no finite continuous phase reference")
+            if abs(result.metadata.get("sampled_power_fraction", captured)-captured) > .05*captured:
+                failures.append("pupil resampling changes optical power by more than 5%")
+            if result.metadata.get("near_nyquist_edge_fraction", 0) > .001:
+                failures.append("native phase approaches Nyquist; increase propagation grid")
+            for sensor, estimate in result.results.items():
+                diag = estimate.diagnostics
+                if not diag.get("reconstruction_valid", True) or diag.get("modal_rank", 20) < 20:
+                    failures.append(f"{sensor}: insufficient modal observability")
+                if any(not np.isfinite(diag.get(key, 0)) or diag.get(key, 0) > 1e8
+                       for key in ("modal_condition", "jacobian_condition")):
+                    failures.append(f"{sensor}: ill-conditioned inverse")
+                if not diag.get("optimizer_success", True) and diag.get("image_fit_error", 1) > 1e-6:
+                    failures.append(f"{sensor}: inverse did not converge")
+                if diag.get("measured_pupil_power_fraction", 1) < .9:
+                    failures.append(f"{sensor}: fewer than 90% of pupil power measured")
+                if diag.get("camera_power_fraction", 1) > 1.05:
+                    failures.append(f"{sensor}: detector sampling overcounts optical power")
+                if diag.get("camera_edge_energy_fraction", 0) > .01:
+                    failures.append(f"{sensor}: more than 1% detector signal reaches the outer five pixels")
+                if diag.get("camera_extent_m", 0)/2 > diag.get("objective_nyquist_halfwidth_m", np.inf):
+                    failures.append(f"{sensor}: objective Fourier sampling is aliased")
+            if failures:
+                row["status"] = "rejected: " + "; ".join(failures)
+            else:
+                score = float(np.mean(rms))
+                row.update(eligible=True, score=score, status="evaluated")
+                if score < best_score:
+                    best, best_score = result, score
+        except CancelledError:
+            raise
+        except (ValueError, np.linalg.LinAlgError) as exc:
+            row["status"] = f"rejected: {exc}"
+        candidates.append(row)
     if best is None:
-        error = ValueError("No feasible design among eight candidates. Increase telescope maximum/window or pupil sampling; inspect phase singularities. Current settings are retained.")
+        error = ValueError(f"No feasible design among {len(candidates)} candidates. Inspect phase topology, sampling, coverage and convergence in the candidate diagnostics. Current settings are retained.")
         error.candidates = candidates
         raise error
     best.metadata["design_search"] = {"objective": "mean unwrapped native-grid RMS (radians) of both sensors",
-                                     "scope": "eight shared-hardware candidates, one frozen receiver realization; not a global optimum or an out-of-sample guarantee",
+                                     "scope": "up to 19 shared-hardware candidates including the manual beam fit, one frozen receiver realization; not a global optimum or an out-of-sample guarantee",
                                      "minimum_support_coverage": .99, "minimum_captured_power": .98,
+                                     "maximum_resampling_power_change": .05,
+                                     "baseline_included": True, "candidate_count": len(candidates),
                                      "supervised_truth_scoring": True, "best_score_rad": best_score,
                                      "candidates": candidates}
     return DesignResult(best, candidates)

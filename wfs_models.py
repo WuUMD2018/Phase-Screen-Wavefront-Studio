@@ -237,7 +237,13 @@ def sample_shack_hartmann(field, axis_m, wavelength_m, hardware, *, max_nfev=25,
             my = np.exp(-2j*np.pi*np.outer(uy, ly)/(wavelength_m*focal))
             scale = step*step/(wavelength_m*focal)
             spot = np.abs((my @ subfield @ mx.T)*scale)**2
-            reference = np.abs((my @ np.abs(subfield) @ mx.T)*scale)**2
+            # Calibrate the finite detector's centroid response with known
+            # infinitesimal x/y phase ramps on the independently measured
+            # amplitude. This corrects the otherwise implicit infinite-spot
+            # assumption of k*centroid/f without using the unknown phase.
+            amplitude = np.abs(subfield)
+            reference_field = (my @ amplitude @ mx.T)*scale
+            reference = np.abs(reference_field)**2
             image[np.ix_(ty, tx)] = spot
             signal = float(spot.sum())
             ref_signal = float(reference.sum())
@@ -245,6 +251,21 @@ def sample_shack_hartmann(field, axis_m, wavelength_m, hardware, *, max_nfev=25,
                 continue
             dx = float(np.sum(spot*ux[None, :])/signal-np.sum(reference*ux[None, :])/ref_signal)
             dy = float(np.sum(spot*uy[:, None])/signal-np.sum(reference*uy[:, None])/ref_signal)
+            centroid_reference = np.array([np.sum(reference*ux[None, :]),
+                                           np.sum(reference*uy[:, None])])/ref_signal
+            calibration = np.empty((2, 2))
+            for j, ramp in enumerate((lx[None, :], ly[:, None])):
+                derivative_field = (my @ (1j*ramp*amplitude) @ mx.T)*scale
+                derivative_intensity = 2*np.real(derivative_field*np.conjugate(reference_field))
+                moments = np.array([np.sum(derivative_intensity*ux[None, :]),
+                                    np.sum(derivative_intensity*uy[:, None])])
+                calibration[:, j] = (moments-centroid_reference*derivative_intensity.sum())/ref_signal
+            calibration_singular = np.linalg.svd(calibration, compute_uv=False)
+            ideal_response = wavelength_m*focal/(2*np.pi)
+            calibration_valid = (calibration_singular[-1] > 0.05*ideal_response and
+                                 calibration_singular[0]/calibration_singular[-1] < 100)
+            measured_gradient = (np.linalg.solve(calibration, np.array([dx, dy]))
+                                 if calibration_valid else np.zeros(2))
             edge = _edge_fraction(spot, 1)
             # Require complete lenslet and detector cells; partial pupil
             # illumination within the circular aperture is allowed and calibrated.
@@ -258,13 +279,15 @@ def sample_shack_hartmann(field, axis_m, wavelength_m, hardware, *, max_nfev=25,
                                  cx+pitch/2 <= camera_axis[-1]+pixel/2+1e-12 and
                                  cy-pitch/2 >= camera_axis[0]-pixel/2-1e-12 and
                                  cy+pitch/2 <= camera_axis[-1]+pixel/2+1e-12)
-            usable = pupil_complete and detector_complete and edge < 0.15
+            usable = pupil_complete and detector_complete and edge < 0.15 and calibration_valid
             average_x = np.sum(basis_x[1:, sy[:, None], sx]*subintensity[None], axis=(1, 2))/flux
             average_y = np.sum(basis_y[1:, sy[:, None], sx]*subintensity[None], axis=(1, 2))/flux
-            measurements.append((average_x, average_y, dx, dy, flux, usable))
+            measurements.append((average_x, average_y, *measured_gradient, flux, usable))
             lenslet_records.append({"x_m": float(cx), "y_m": float(cy),
                                     "flux_fraction": flux/total_pupil_flux,
-                                    "edge_fraction": edge, "usable": bool(usable)})
+                                    "edge_fraction": edge, "usable": bool(usable),
+                                    "centroid_gain_min": float(calibration_singular[-1]/ideal_response),
+                                    "centroid_gain_max": float(calibration_singular[0]/ideal_response)})
     _cancelled(cancel)
     if not measurements or image.sum() <= 0:
         raise ValueError("No usable Shack-Hartmann spots; increase pupil/camera sampling or adjust MLA geometry.")
@@ -272,11 +295,11 @@ def sample_shack_hartmann(field, axis_m, wavelength_m, hardware, *, max_nfev=25,
     rows, slopes, weights = [], [], []
     valid_flux = 0.0
     count = 0
-    for gx, gy, dx, dy, flux, usable in measurements:
+    for gx, gy, measured_x, measured_y, flux, usable in measurements:
         if not usable or flux < flux_limit:
             continue
         rows.extend((gx, gy))
-        slopes.extend((2*np.pi*dx/(wavelength_m*focal), 2*np.pi*dy/(wavelength_m*focal)))
+        slopes.extend((measured_x, measured_y))
         weights.extend((np.sqrt(flux), np.sqrt(flux)))
         valid_flux += flux
         count += 1
@@ -300,7 +323,7 @@ def sample_shack_hartmann(field, axis_m, wavelength_m, hardware, *, max_nfev=25,
     if sampling_bad:
         warnings.append(f"{sampling_bad} illuminated lenslets had fewer than four pupil or camera samples per axis and were excluded.")
     if count < len(measurements):
-        warnings.append(f"{len(measurements)-count} lenslets were excluded because of edge clipping, spot truncation or low signal.")
+        warnings.append(f"{len(measurements)-count} lenslets were excluded because of edge clipping, spot truncation, weak centroid response or low signal.")
     if pitch/step < 8:
         warnings.append("Fewer than eight pupil samples span an MLA pitch; refine the pupil grid for quantitative SH diffraction.")
     capture = float(image.sum()*pixel*pixel/(total_pupil_flux*step*step))
@@ -318,8 +341,9 @@ def sample_shack_hartmann(field, axis_m, wavelength_m, hardware, *, max_nfev=25,
         "camera_pixels": n, "camera_extent_m": float(n*pixel),
         "camera_edge_energy_fraction": _edge_fraction(image, 5),
         "lenslets": lenslet_records,
-        "amplitude_prior": "Calibrated incident pupil amplitude used for flat reference centroids and modal gradient weights",
-        "model": "Independent lenslet Fraunhofer focal spots; finite midpoint detector pixels; reference-subtracted centroids; 20 Zernike modes; inter-lenslet interference and cross-cell leakage neglected",
+        "amplitude_prior": "Calibrated incident pupil amplitude used for flat reference centroids, finite-window centroid-response calibration and modal gradient weights",
+        "centroid_calibration": "Analytic small-signal x/y phase-ramp response at zero phase, using amplitude calibration and finite detector pixels; nonlinear spot truncation can still bias strong slopes",
+        "model": "Independent lenslet Fraunhofer focal spots; finite midpoint detector pixels; calibrated reference-subtracted centroids; 20 Zernike modes; inter-lenslet interference and cross-cell leakage neglected",
     }
     return {"image": image, "camera_axis_m": camera_axis,
             "reconstructed_phase": phase, "coefficients": np.r_[0.0, coefficients],

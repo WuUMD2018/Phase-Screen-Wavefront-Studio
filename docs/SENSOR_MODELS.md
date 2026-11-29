@@ -67,19 +67,29 @@ Consult the upstream repository for its detailed optical derivation and validati
 
 The same MLA is placed directly in the pupil. Each lenslet produces a local
 Fraunhofer spot sampled at physical detector pixel centers. Reference-subtracted
-intensity centroids give slopes:
+intensity centroids measure local slopes. For an infinite detector window the
+usual conversion is:
 
 `d(phi)/dx = (2π / wavelength) × centroid_shift_x / f_MLA`, and likewise for y.
 
 The reference is computed from the calibrated pupil amplitude with zero phase.
-Measured slopes are fitted to intensity-weighted, lenslet-averaged Zernike
+For the finite detector cells used here, the model computes an analytic 2 × 2
+centroid-response matrix from known infinitesimal x/y phase ramps on that same
+amplitude calibration. Solving this matrix against the measured centroid shift
+corrects the small-signal gain and x/y coupling introduced by truncated focal
+spots. The generating phase is never supplied to this calibration. A cell is
+excluded if its weakest response is below 5% of the ideal response or the
+response condition number exceeds 100. Per-cell gain singular values are exported.
+
+Calibrated slopes are fitted to intensity-weighted, lenslet-averaged Zernike
 gradients using weighted least squares. Gradients are evaluated on the polynomial
 basis before applying aperture masks, avoiding artificial edge derivatives.
 
 Incomplete edge cells, insufficiently sampled cells, very weak cells and spots
 with excessive rim energy are excluded. Rank, condition number, valid lenslet
-count, measured pupil power and slope residual are reported. Finite spot windows
-introduce centroid bias. Diffraction tails in neighboring cells and coherent
+count, measured pupil power and slope residual are reported. The gain correction
+is linearized at zero phase; strong slopes and phase variation within a lenslet
+can still cause nonlinear centroid bias. Diffraction tails in neighboring cells and coherent
 interference between lenslets are not included; strong spot overlap requires
 a more complete camera model or experimental calibration.
 
@@ -106,18 +116,28 @@ Power transmission and native support coverage must accompany either RMS.
 
 ## Automated design scope
 
-The GUI tests eight candidates: current hardware, 1.5× objective focal length,
-0.75× MLA focal length, and 1.25× MLA pitch, each at 70% and 90% nominal beam fill.
-Each candidate uses a common hardware set and scale for the two sensors. The
-telescope scale is bounded by the user-entered maximum. All other settings remain
-as entered, including camera pixel pitch, detector size and reconstruction budget.
+The GUI tests up to 19 candidates, starting with the current hardware at the
+manual **Fit beam** scale (80% nominal fill). It then tests six variants at
+128 pupil samples per side: current optics, 1.5× objective focal length, 0.75×
+MLA focal length, 1.25× MLA pitch, 0.5× MLA focal length, and the combined 1.25×
+pitch / 0.5× focal length. Each variant uses 70%, 80% and 90% nominal beam fill.
+Duplicate configurations are removed (18 candidates if the initial pupil grid
+is already 128). Each candidate uses common hardware and scale for both sensors.
+The telescope scale is bounded by the user-entered maximum. Camera pixel pitch,
+detector size and reconstruction budget remain as entered. The default inverse
+budget is 75 evaluations. The best eligible mean RMS cannot exceed the baseline's
+score when that baseline is eligible; individual sensors may trade performance.
 
 The objective is the arithmetic mean of the two conventional native-grid phase
 RMS values. Evaluation uses simulated ground truth; reconstruction itself remains
 measurement-based. Candidates require at least 99% native illuminated support,
 98% transmitted power, full observable modal rank, inverse condition below 1e8,
 convergence (or a numerical exact image fit), at least 90% SH measured pupil power,
-and no detector power overcount above 5%. All candidates and rejection reasons
+and no detector power overcount above 5%. Additional gates reject resampling
+power changes above 5%, more than 0.1% of native phase edges above 0.8π, aliased
+objective Fourier sampling, and more than 1% detector power in the outer five
+pixels. These are diagnostic thresholds, not a proof of numerical convergence.
+All candidates, hardware, RMS values, sampling diagnostics and rejection reasons
 remain inspectable. If none qualify, current controls and previous results remain.
 
 This is a bounded design experiment for one realization, not a global optimizer.
@@ -125,6 +145,16 @@ Use independent turbulence seeds, multiple wavelengths/noise levels and sampling
 convergence studies before choosing real hardware. Current images are noiseless;
 photon/read noise, detector saturation, aberrated lenses and alignment tolerances
 are not simulated.
+
+The 1 km / 25.4 mm beam benchmark uses five logarithmically spaced strengths from
+`Cn2=1e-15` to `1e-13 m^(-2/3)` and three seeds at 1550 nm. The beam diameter is
+the launch Gaussian 1/e² intensity diameter, with flat launch phase; it expands
+by diffraction along the channel. Continuous phase RMS is unavailable when
+the illuminated phase graph contains residues or disconnected components.
+Wrapped RMS is still reported separately and must not be interpreted as a
+successful continuous wavefront reconstruction. The 20-mode model and finite
+sensor windows limit strong-turbulence recovery. See the benchmark report for
+measured failures as well as successful cases.
 
 ## Files and attribution
 

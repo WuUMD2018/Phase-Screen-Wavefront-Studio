@@ -19,12 +19,17 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--distance", type=float, default=1000)
     parser.add_argument("--cn2", type=float, default=1e-15)
-    parser.add_argument("--max-nfev", type=int, default=25)
+    parser.add_argument("--beam-diameter-mm", type=float, default=25.4,
+                        help="Input Gaussian 1/e^2 intensity diameter; flat launch phase")
+    parser.add_argument("--wavelength-nm", type=float, default=1550)
+    parser.add_argument("--screens", type=int, default=10)
+    parser.add_argument("--max-nfev", type=int, default=75)
     parser.add_argument("--design", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    channel = ChannelConfig(wavelength=1550e-9, length=args.distance, waist=.03,
-                            n=args.grid, n_screens=4, spectrum=Spectrum(cn2=args.cn2), seed=args.seed)
+    channel = ChannelConfig(wavelength=args.wavelength_nm*1e-9, length=args.distance,
+                            waist=args.beam_diameter_mm*1e-3/2, n=args.grid,
+                            n_screens=args.screens, spectrum=Spectrum(cn2=args.cn2), seed=args.seed)
     print("Propagating one seeded atmospheric realization…", flush=True)
     propagated = propagate_channel(channel, emit_warnings=False)
     receiver = ReceiverField(propagated.field, propagated.x_m, channel.wavelength,

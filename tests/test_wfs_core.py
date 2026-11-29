@@ -149,12 +149,17 @@ def test_disconnected_support_has_no_global_unwrapped_rms():
 @pytest.mark.parametrize("where,key,value", [
     ("metadata", "support_coverage", 0.98),
     ("metadata", "captured_power_fraction", 0.97),
+    ("metadata", "sampled_power_fraction", 0.8),
+    ("metadata", "near_nyquist_edge_fraction", 0.01),
     ("shack_hartmann", "modal_rank", 12),
     ("shack_hartmann", "measured_pupil_power_fraction", 0.1),
     ("shack_hartmann", "reconstruction_valid", False),
     ("shack_hartmann", "modal_condition", 1e12),
     ("plenoptic", "optimizer_success", False),
     ("plenoptic", "jacobian_condition", 1e12),
+    ("plenoptic", "jacobian_condition", float("inf")),
+    ("plenoptic", "objective_nyquist_halfwidth_m", -1),
+    ("plenoptic", "camera_edge_energy_fraction", .02),
 ])
 def test_design_does_not_choose_low_rms_from_invalid_or_cropped_measurements(monkeypatch, where, key, value):
     calls = []
@@ -184,7 +189,7 @@ def test_design_does_not_choose_low_rms_from_invalid_or_cropped_measurements(mon
 
     monkeypatch.setattr(wfs_core, "compare_sensors", measured_comparison)
     result = wfs_core.auto_design(receiver_fixture(), Hardware(), 1.0)
-    assert len(result.candidates) == 8
+    assert len(result.candidates) == 19
     assert not result.candidates[0]["eligible"]
     assert result.best is not calls[0]
     assert result.best.metadata["design_search"]["best_score_rad"] == pytest.approx(0.3)
@@ -197,7 +202,7 @@ def test_design_reports_all_rejected_candidates(monkeypatch):
     monkeypatch.setattr(wfs_core, "compare_sensors", failed_comparison)
     with pytest.raises(ValueError) as caught:
         wfs_core.auto_design(receiver_fixture(), Hardware(), 1.0)
-    assert len(caught.value.candidates) == 8
+    assert len(caught.value.candidates) == 19
     assert all(not row["eligible"] for row in caught.value.candidates)
 
 
@@ -221,6 +226,35 @@ def test_design_skips_out_of_bounds_variant_without_aborting_other_candidates(mo
     result = wfs_core.auto_design(receiver_fixture(), hardware, 1.0)
     assert any(row["eligible"] for row in result.candidates)
     assert result.best.metadata["design_search"]["best_score_rad"] == pytest.approx(0.3)
+
+
+def test_design_includes_manual_fit_and_deduplicates_fine_pupil_candidates():
+    hardware = Hardware()
+    variants = wfs_core._design_candidates(hardware)
+    assert variants[0][:2] == (hardware, .8)
+    assert len(variants) == 19
+    assert all(values["pupil_resolution"] == 128 for values, _, _ in variants[1:])
+    assert len(wfs_core._design_candidates(Hardware(pupil_resolution=128))) == 18
+
+
+def test_design_retains_manual_fit_when_other_candidates_have_higher_mean_error(monkeypatch):
+    def comparison(receiver, hardware, magnification, *args, **kwargs):
+        score = .1 if hardware.pupil_resolution == 96 else .3
+        return SimpleNamespace(metadata={"support_coverage": 1., "captured_power_fraction": 1.},
+            hardware=hardware, magnification=magnification, warnings=[],
+            results={name: SimpleNamespace(metrics={"rms_rad": score}, warnings=[],
+                     diagnostics={"reconstruction_valid": True})
+                     for name in ("plenoptic", "shack_hartmann")})
+    monkeypatch.setattr(wfs_core, "compare_sensors", comparison)
+    result = wfs_core.auto_design(receiver_fixture(), Hardware(), 1.)
+    assert result.best.hardware.pupil_resolution == 96
+    assert result.best.metadata["design_search"]["best_score_rad"] == pytest.approx(.1)
+
+
+@pytest.mark.parametrize("budget", [0, 101, True, 1.5])
+def test_design_validates_budget_before_search(budget):
+    with pytest.raises(ValueError, match="Inverse iterations"):
+        wfs_core.auto_design(receiver_fixture(), Hardware(), 1., max_nfev=budget)
 
 
 @pytest.mark.parametrize("operation", ["compare", "design"])

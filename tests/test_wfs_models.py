@@ -33,6 +33,30 @@ def pupil(n=96):
 
 
 class ShackHartmannTests(unittest.TestCase):
+    def test_finite_window_centroid_calibration_removes_infrared_tilt_bias(self):
+        # At 1550 nm the diffraction spot loses substantial power beyond a
+        # 150 um cell. Infinite-window centroid conversion biased this known
+        # small tilt by about 0.01 rad RMS; calibration uses amplitude only.
+        hw = Hardware()
+        width = hw.camera_pixels*hw.pixel_um*1e-6
+        axis = (np.arange(hw.pupil_resolution)-(hw.pupil_resolution-1)/2)*width/hw.pupil_resolution
+        x, y = np.meshgrid(axis, axis)
+        radius = np.hypot(x, y)
+        mask = radius < hw.objective_diameter_mm*0.5e-3
+        amplitude = np.exp(-(radius/0.4e-3)**2)*mask
+        truth = 0.12*x/(width/2)-0.08*y/(width/2)
+        result = sample_shack_hartmann(amplitude*np.exp(1j*truth), axis, 1550e-9, hw)
+        error = result["reconstructed_phase"][mask]-truth[mask]
+        self.assertLess(np.std(error), 1e-5)
+        gains = result["diagnostics"]["lenslets"]
+        self.assertTrue(all(np.isfinite(item["centroid_gain_min"]) for item in gains))
+        self.assertTrue(all(np.isfinite(item["centroid_gain_max"]) for item in gains))
+        valid = [item for item in gains if item["usable"]]
+        self.assertTrue(valid)
+        self.assertTrue(all(item["centroid_gain_min"] > 0.05 for item in valid))
+        self.assertTrue(all(item["centroid_gain_max"]/item["centroid_gain_min"] < 100 for item in valid))
+        self.assertLess(result["diagnostics"]["camera_power_fraction"], 0.9)
+
     def test_flat_reference_returns_zero_phase_with_full_rank(self):
         axis, _, _, amplitude, mask = pupil()
         result = sample_shack_hartmann(amplitude.astype(complex), axis, 633e-9, Hardware())

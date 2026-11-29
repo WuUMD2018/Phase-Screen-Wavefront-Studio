@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phase-Screen Wavefront Studio | Plenoptic &amp; Shack–Hartmann Simulation</title>
+  <meta name="description" content="Run a Python GUI for atmospheric phase-screen propagation, plenoptic and Shack–Hartmann sensing, telescope scaling, and reconstructed wavefront RMS comparison.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#172e3c">
+  <link rel="canonical" href="https://wuumd2018.github.io/Phase-Screen-Wavefront-Studio/">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="sitemap" href="sitemap.xml" type="application/xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Phase-Screen Wavefront Studio">
+  <meta property="og:title" content="Phase-Screen Wavefront Studio">
+  <meta property="og:description" content="Atmospheric propagation meets plenoptic and Shack–Hartmann wavefront sensing. Configure an ideal receiver telescope and compare reconstructed phase with ground truth.">
+  <meta property="og:url" content="https://wuumd2018.github.io/Phase-Screen-Wavefront-Studio/">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Phase-Screen Wavefront Studio">
+  <meta name="twitter:description" content="Python GUI for phase-screen propagation, two wavefront sensors, telescope scaling, and native-grid RMS evaluation.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "@id": "https://wuumd2018.github.io/Phase-Screen-Wavefront-Studio/#software",
+    "name": "Phase-Screen Wavefront Studio",
+    "description": "Python source code and a Tk desktop GUI for atmospheric phase-screen propagation, plenoptic and Shack–Hartmann wavefront sensing, ideal telescope scaling, and ground-truth RMS evaluation.",
+    "url": "https://wuumd2018.github.io/Phase-Screen-Wavefront-Studio/",
+    "codeRepository": "https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio",
+    "programmingLanguage": "Python",
+    "runtimePlatform": "Python 3.10 or newer with Tkinter",
+    "codeSampleType": "full solution",
+    "inLanguage": "en",
+    "license": [
+      "https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/LICENSE",
+      "https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/third_party/PLENOPTIC_LICENSE"
+    ],
+    "isBasedOn": [
+      "https://github.com/WuUMD2018/Phase-Screen-Code",
+      "https://github.com/WuUMD2018/Plenoptic-Sensor-in-Python"
+    ],
+    "targetProduct": {
+      "@type": "SoftwareApplication",
+      "name": "Phase-Screen Wavefront Studio",
+      "applicationCategory": "ScienceApplication",
+      "operatingSystem": "Windows, macOS, Linux"
+    }
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to documentation</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="#top" aria-label="Phase-Screen Wavefront Studio home"><span class="mark" aria-hidden="true">ϕ</span><span>Wavefront<br><strong>Studio</strong></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#install">Install</a>
+        <a href="#example">1 km example</a>
+        <a href="#sensors">Sensors</a>
+        <a href="#evaluation">RMS evaluation</a>
+        <a class="repository-link" href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Atmospheric optics / Python desktop simulator</p>
+        <h1 id="hero-title">Phase-Screen<br>Wavefront Studio</h1>
+        <p class="lead">Follow a distorted laser beam from atmospheric propagation to sensor measurements and reconstructed phase.</p>
+        <p>Compare a <strong>plenoptic sensor</strong> and a <strong>Shack–Hartmann sensor</strong> using the same microlens array hardware and an ideal receiver telescope. Inspect phase RMS against the simulated ground truth.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#install">Set up the GUI <span aria-hidden="true">↓</span></a>
+          <a class="text-link" href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio">Browse source code <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="small-note">Python 3.10+ · Tk desktop interface · No GPU required</p>
+      </div>
+      <figure class="workflow" aria-labelledby="workflow-caption">
+        <div class="workflow-heading"><span class="mono">COMPLEX FIELD → PHASE ESTIMATE</span><span class="live-dot" aria-hidden="true"></span></div>
+        <ol class="workflow-stages">
+          <li><span class="step-index">01</span><div><strong>Propagate</strong><span>Gaussian beam + atmospheric phase screens</span></div></li>
+          <li><span class="step-index">02</span><div><strong>Relay the receiver field</strong><span>Geometric scale M · shared observable pupil</span></div></li>
+          <li class="sensor-branches"><span class="step-index">03</span><div><strong>Sample two sensors</strong><div class="branches"><span>Plenoptic<br><small>Objective + MLA</small></span><span>Shack–Hartmann<br><small>Pupil-plane MLA</small></span></div></div></li>
+          <li><span class="step-index">04</span><div><strong>Reconstruct and evaluate</strong><span>Detector data → 20 phase modes → native-grid RMS</span></div></li>
+        </ol>
+        <figcaption id="workflow-caption">One frozen coherent realization. The inverse uses detector measurements and calibrated amplitude; ground-truth phase is reserved for evaluation.</figcaption>
+      </figure>
+    </section>
+
+    <div class="feature-strip section-wrap" aria-label="Project capabilities">
+      <p><strong>Original propagation engine</strong><span>Randomized phase screens and scaled Fresnel propagation</span></p>
+      <p><strong>Shared sensor geometry</strong><span>Configurable MLA, detector sampling, and telescope scale</span></p>
+      <p><strong>Inspectable results</strong><span>Detector images, phase residuals, diagnostics, and data export</span></p>
+    </div>
+
+    <section class="section-wrap content-section" id="install" aria-labelledby="install-title">
+      <div class="section-heading"><p class="eyebrow">01 / Setup</p><h2 id="install-title">Install once. Run locally.</h2><p>Use Python 3.10 or newer with Tkinter. Download the repository ZIP or clone it, then run commands from the repository folder.</p></div>
+      <pre><code>git clone https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio.git
+cd Phase-Screen-Wavefront-Studio</code></pre>
+      <div class="two-column install-columns">
+        <article>
+          <h3>Windows</h3>
+          <p>Double-click <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/run_wavefront_studio.bat"><code>run_wavefront_studio.bat</code></a>. It creates a local environment, installs missing dependencies, and launches the GUI. For explicit PowerShell setup:</p>
+          <pre><code>python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-wfs.txt
+.\.venv\Scripts\python.exe wavefront_gui.py</code></pre>
+        </article>
+        <article>
+          <h3>macOS / Linux</h3>
+          <p>Create a project environment using a Python installation with Tk. The application needs a graphical desktop session.</p>
+          <pre><code>python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-wfs.txt
+.venv/bin/python wavefront_gui.py</code></pre>
+        </article>
+      </div>
+      <aside class="note"><strong>The integrated entry point is <code>wavefront_gui.py</code>.</strong> The preserved <code>gui.py</code> opens the propagation-only application. PySide6 is optional and is needed only for the original upstream plenoptic Qt app.</aside>
+    </section>
+
+    <section class="example-section" id="example" aria-labelledby="example-title">
+      <div class="section-wrap">
+        <div class="section-heading"><p class="eyebrow">02 / A physical setup</p><h2 id="example-title">A 1 km path.<br>A 1 inch launch beam.</h2><p>Enter these values in the main GUI before clicking <strong>Simulate</strong>. The beam-size control measures the initial <strong>1/e² intensity diameter</strong>, not the waist radius.</p></div>
+        <div class="example-grid">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="One kilometre example settings">
+            <table>
+              <caption>GUI setup for the monochromatic 1550 nm example</caption>
+              <thead><tr><th scope="col">GUI control</th><th scope="col">Value</th><th scope="col">Slider</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Center wavelength</th><td>1550 nm</td><td>Direct entry</td></tr>
+                <tr><th scope="row">Maximum FWHM</th><td>0 nm</td><td>Monochromatic</td></tr>
+                <tr><th scope="row">Propagation distance</th><td>1000 m</td><td>100%</td></tr>
+                <tr><th scope="row">Input beam diameter</th><td>2.54 cm</td><td>100%</td></tr>
+                <tr><th scope="row">Phase screens</th><td>10</td><td>100%</td></tr>
+                <tr><th scope="row">Cn² input</th><td>1e-15 m<sup>−2/3</sup> initially</td><td>100%</td></tr>
+                <tr><th scope="row">Beam grid</th><td>256 samples per side</td><td>100%</td></tr>
+                <tr><th scope="row">Realizations</th><td>1</td><td>100%</td></tr>
+                <tr><th scope="row">Turbulence mode</th><td>Normal</td><td>No Advanced settings</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <aside class="unit-note"><span class="mono">DIAMETER ≠ RADIUS</span><p class="unit-equation">1 inch<br><span>= 25.4 mm = 2.54 cm</span></p><p>In the propagation API, the Gaussian waist radius is <code>0.0127 m</code>.</p></aside>
+        </div>
+        <p class="example-detail">Normal mode uses the isotropic modified-atmosphere spectrum: exponent 11/3, inner scale 10 mm, and outer scale 30 m (30,000 mm). If Advanced settings are active, open <strong>Advanced…</strong> and select <strong>Apply Normal Setting</strong>.</p>
+        <p class="example-detail">After the first run, repeat with Cn² = 1e-15, approximately 3.162e-15, 1e-14, approximately 3.162e-14, and 1e-13 m<sup>−2/3</sup>, keeping its slider at 100%. The benchmark uses the exact five logarithmically spaced values.</p>
+        <p class="example-detail">Enter the example values explicitly; the GUI retains the upstream defaults. Interactive runs use fresh random seeds. These settings match the benchmark geometry and sampling, but they do not reproduce its exact fields. Use the headless benchmark with recorded seeds 42, 43, and 44 for a reproducible comparison.</p>
+        <!-- BENCHMARK_RESULTS_START -->
+        <div class="benchmark-block" id="benchmark">
+          <h3>Measured turbulence sweep</h3>
+          <p>The completed sweep contains <strong>15 cases</strong>: five strengths × seeds <strong>42, 43, and 44</strong>, with a 256 × 256 propagation grid, ten screens, and 75 inverse evaluations. PL = plenoptic; SH = Shack–Hartmann.</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Measured turbulence benchmark phase errors and eligibility counts">
+            <table>
+              <caption>Median available continuous phase RMS on the native receiver grid; piston removed</caption>
+              <thead><tr><th scope="col">Cn² (m⁻²ᐟ³)</th><th scope="col">Manual PL / SH RMS (rad)</th><th scope="col">Auto PL / SH RMS (rad)</th><th scope="col">Continuous reference</th><th scope="col">Manual eligible</th><th scope="col">Auto eligible</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><code>1e-15</code></th><td>0.086 / 0.274</td><td>0.079 / 0.127</td><td>3/3</td><td>3/3</td><td>3/3</td></tr>
+                <tr><th scope="row"><code>3.16e-15</code></th><td>0.176 / 0.293</td><td>0.159 / 0.201</td><td>3/3</td><td>3/3</td><td>3/3</td></tr>
+                <tr><th scope="row"><code>1e-14</code></th><td>1.429 / 0.558</td><td>1.405 / 0.521</td><td>2/3</td><td>2/3</td><td>2/3</td></tr>
+                <tr><th scope="row"><code>3.16e-14</code></th><td>3.090 / 4.056</td><td>3.282 / 0.885</td><td>2/3</td><td>0/3</td><td>2/3</td></tr>
+                <tr><th scope="row"><code>1e-13</code></th><td>— / —</td><td>— / —</td><td>0/3</td><td>0/3</td><td>0/3</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="benchmark-note">A dash means <strong>unavailable</strong>, not zero error. Manual estimates may have a continuous reference while failing the joint quality gates; automatic medians include eligible designs only. Read the medians with their counts because the populations can differ.</p>
+          <p>The search found an eligible design in <strong>10 of 15 cases</strong>. At Cn² = 10<sup>−13</sup> m<sup>−2/3</sup>, all three continuous references were unavailable and all three searches rejected their candidates. Search variants also refine the pupil from 96 to 128 samples, so gains combine hardware and numerical sampling changes.</p>
+          <figure class="benchmark-figure">
+            <img src="assets/phase_rms_sweep.png" width="2040" height="1445" loading="lazy" decoding="async" alt="Phase RMS across five turbulence strengths, showing seed ranges, missing continuous scores, and eligible automatic design counts">
+            <figcaption>Five strengths, three seeds each. Unavailable scores and rejected designs remain visible. The truth-only modal fit is a diagnostic lower bound, never an inverse initialization.</figcaption>
+          </figure>
+          <p>These results do not establish reliable reconstruction throughout strong turbulence or a universal hardware design. The full report includes zero-turbulence controls, grid/screen sensitivity, and mixed results when applying a frozen design to other seeds.</p>
+          <div class="benchmark-links">
+            <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/docs/TURBULENCE_BENCHMARK.md">Read the full benchmark report <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/sensor_validation/turbulence_1km/summary.json">Inspect the numerical summary <span aria-hidden="true">↗</span></a>
+            <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/sensor_validation/turbulence_1km/benchmark_data.zip">Download complete benchmark data <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+<!-- BENCHMARK_RESULTS_END -->
+      </div>
+    </section>
+
+    <section class="section-wrap content-section" id="sensors" aria-labelledby="sensors-title">
+      <div class="section-heading"><p class="eyebrow">03 / The sensor laboratory</p><h2 id="sensors-title">Same receiver field.<br>Two measurement geometries.</h2><p>After propagation finishes, click <strong>Sample with wavefront sensor…</strong> in the receiver-results footer. The dialog captures the selected completed realization at its center wavelength; its label identifies the frozen source.</p></div>
+      <div class="two-column sensor-comparison">
+        <article><span class="sensor-number">A</span><h3>Plenoptic sensor</h3><p>An objective, microlens array, and detector sample the distorted field using coherent scalar paraxial propagation. The nonlinear inverse reuses the upstream plenoptic model and fits the measured image.</p><p class="mono sensor-path">Pupil → objective → MLA → detector</p></article>
+        <article><span class="sensor-number">B</span><h3>Shack–Hartmann sensor</h3><p>The same MLA is placed directly in the pupil. Reference-subtracted focal-spot centroids estimate local slopes; a weighted modal fit reconstructs the phase.</p><p class="mono sensor-path">Pupil-plane MLA → focal spots → slopes</p></article>
+      </div>
+      <h3>Configure the hardware</h3>
+      <p>Both sensors share the objective stop, MLA pitch and focal length, camera pixel pitch, and detector dimensions. The objective focal length controls the plenoptic layout. Reconstruction uses calibrated pupil amplitude and 20 nonpiston Zernike modes.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Sensor hardware controls">
+        <table>
+          <caption>Initial sensor-dialog settings</caption>
+          <thead><tr><th scope="col">Control</th><th scope="col">Initial setting</th><th scope="col">Purpose / bounds</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Objective diameter</th><td>1.2 mm</td><td>Shared circular entrance stop</td></tr>
+            <tr><th scope="row">Objective focal length</th><td>80 mm</td><td>Plenoptic objective</td></tr>
+            <tr><th scope="row">MLA pitch / focal length</th><td>150 µm / 5 mm</td><td>Same lenslet hardware for both sensors</td></tr>
+            <tr><th scope="row">Camera pixel pitch</th><td>5 µm</td><td>Physical detector sampling</td></tr>
+            <tr><th scope="row">Camera samples per side</th><td>256</td><td>Even integer, 64–384</td></tr>
+            <tr><th scope="row">Pupil samples per side</th><td>96</td><td>Even integer, 32–128</td></tr>
+            <tr><th scope="row">Optimizer evaluations</th><td>75</td><td>Integer, 1–100</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="two-column compact-columns">
+        <article><h3>Fit the receiver telescope</h3><p>Click <strong>Fit beam to shared window</strong>, or enter a maximum magnification and adjust its 1–100% slider. The scale is <code>M = sensor length / receiver length</code>; values below one compress the beam.</p><p>The fit helper contains 99.5% of on-axis receiver power inside 80% of the smallest objective, detector, or plenoptic pupil-image window. Read the reported power and sampling diagnostics after running.</p></article>
+        <article><h3>Compare or automate</h3><p><strong>Sample selected sensor</strong> runs one model. <strong>Compare both sensors</strong> uses the same scaled field for both. <strong>Automated design</strong> tests up to 19 shared hardware/scale candidates, including the current hardware at the manual 80% beam fit, and applies the best eligible result.</p><p>Candidate scores and rejection reasons remain visible. The search uses this realization’s simulated ground truth for scoring; it is not a global optimization or an experimental hardware recommendation.</p></article>
+      </div>
+      <p class="export-callout"><strong>Keep the evidence.</strong> <strong>Export comparison…</strong> saves settings, numerical arrays, diagnostics, and plots in a ZIP. The background worker supports cancellation; previous completed results remain available if a later run is cancelled.</p>
+    </section>
+
+    <section class="evaluation-section" id="evaluation" aria-labelledby="evaluation-title">
+      <div class="section-wrap">
+        <div class="section-heading"><p class="eyebrow">04 / Read the result</p><h2 id="evaluation-title">Phase error with its<br>measurement context.</h2><p>Detector images and sampled phase maps help explain the result. RMS is evaluated on the <strong>original receiver grid</strong>, preserving error from unresolved high-order distortion.</p></div>
+        <dl class="metric-definitions">
+          <div><dt>Phase RMS <span>rad</span></dt><dd>Equal-area residual over the common illuminated, transmitted support. Only piston is removed; tilt and defocus remain. The reference includes Gaussian diffraction curvature and atmospheric distortion.</dd></div>
+          <div><dt>Wrapped RMS <span>rad</span></dt><dd>Circular piston-aligned principal-value error. This distinct metric can conceal integer-wave differences.</dd></div>
+          <div><dt>OPD RMS <span>nm</span></dt><dd>Phase RMS multiplied by wavelength / (2π), expressed in nanometres.</dd></div>
+          <div><dt>Coverage &amp; power</dt><dd>Native illuminated support and optical power retained by the shared geometry. Inspect them alongside RMS.</dd></div>
+        </dl>
+        <div class="scope-note"><h3>Know the model’s limits</h3><p>A dash in the unwrapped RMS column means the code cannot establish a unique continuous reference, for example because the illuminated support is disconnected or phase loops contain residues. A wrapped score does not remove that limitation.</p><p>The models use noiseless detectors, ideal lenses, and a calibrated amplitude prior. The integrated inverse fits 20 phase modes and does not fit vortex charge. The Shack–Hartmann model omits inter-lenslet interference and cross-cell leakage. Large RMS, nonconvergence, or no feasible design can be expected under strong turbulence. Keep those warnings and rejection reasons visible.</p><p>Review sampling, convergence, rank, and power diagnostics before interpreting a configuration.</p><a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/docs/SENSOR_MODELS.md">Read the full sensor model and automated-design criteria <span aria-hidden="true">↗</span></a></div>
+      </div>
+    </section>
+
+    <section class="section-wrap content-section" id="reproduce" aria-labelledby="reproduce-title">
+      <div class="section-heading"><p class="eyebrow">05 / Reproduce and inspect</p><h2 id="reproduce-title">The numerical work is accessible.</h2><p>Use the project environment’s Python executable, or activate the environment before running these commands. Headless parameters are separate from the GUI defaults; check <code>--help</code> for physical settings.</p></div>
+      <pre><code>python wavefront_demo.py --output results/demo --seed 42 --distance 1000 --beam-diameter-mm 25.4 --wavelength-nm 1550 --screens 10 --max-nfev 75
+python wavefront_demo.py --output results/design --seed 42 --design --max-nfev 75
+python -m pip install -r requirements-dev.txt
+python -m pytest tests -q</code></pre>
+      <p>The demo writes a complex receiver field in <code>receiver.npz</code>, settings and scores in <code>metrics.json</code>, and a complete <code>comparison.zip</code>. Its defaults are 1 km, a 25.4 mm diameter, 1550 nm, ten screens, Cn² = 10<sup>−15</sup> m<sup>−2/3</sup>, a 256 × 256 propagation grid, seed 42, and 75 inverse evaluations. Inspect the <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/requirements-tested.txt">tested dependency versions</a> when reproducing a saved result.</p>
+      <div class="source-links">
+        <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/wavefront_gui.py"><strong>Desktop entry point</strong><span>wavefront_gui.py ↗</span></a>
+        <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/wfs_core.py"><strong>Relay, evaluation &amp; design</strong><span>wfs_core.py ↗</span></a>
+        <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/wfs_models.py"><strong>Detector models</strong><span>wfs_models.py ↗</span></a>
+      </div>
+    </section>
+
+    <section class="section-wrap content-section faq" id="help" aria-labelledby="help-title">
+      <div class="section-heading"><p class="eyebrow">Troubleshooting</p><h2 id="help-title">Common setup questions</h2></div>
+      <details><summary>Why is the sensor button missing or disabled?</summary><p>Launch <code>wavefront_gui.py</code> for the integrated interface. The original <code>gui.py</code> is propagation-only. In the integrated GUI, the sensor button becomes available after a phase-screen simulation finishes.</p></details>
+      <details><summary>What if Python cannot import tkinter?</summary><p>Test with <code>python -m tkinter</code> or <code>python3 -m tkinter</code>. Install the Tk component supplied for your Python distribution, and run the app in a graphical desktop session.</p></details>
+      <details><summary>Why did automated design reject every candidate?</summary><p>Open the candidate tab and inspect the rejection reasons. Check telescope maximum, aperture/window coverage, sampling, measured pupil power, inverse rank, and convergence. A larger evaluation budget cannot restore missing measurements.</p></details>
+      <details><summary>Does a broadband propagation run produce a broadband sensor result?</summary><p>The integrated sensor experiment uses the coherent field at the center wavelength. It loads the center-wavelength amplitude and phase together. Spectrally integrated intensity and ensemble-average phase are not used as a coherent sensor input.</p></details>
+      <details><summary>Does the best design generalize to other turbulence?</summary><p>The bounded search evaluates one frozen realization. Compare independent seeds, physical configurations, and numerical sampling before drawing broader conclusions. The current model does not include detector noise, saturation, alignment tolerances, or aberrated lenses.</p></details>
+    </section>
+
+    <section class="section-wrap provenance" id="sources" aria-labelledby="sources-title">
+      <p class="eyebrow">Built on published models</p>
+      <h2 id="sources-title">Source code, provenance, and references</h2>
+      <p>The propagation engine is derived from <a href="https://github.com/WuUMD2018/Phase-Screen-Code">Phase-Screen-Code</a>; the coherent plenoptic implementation is preserved from <a href="https://github.com/WuUMD2018/Plenoptic-Sensor-in-Python">Plenoptic-Sensor-in-Python</a>. The <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/UPSTREAM_SOURCES.json">source manifest</a> records exact revisions and integration details.</p>
+      <ul class="references">
+        <li>Paulson, Wu &amp; Davis (2019), <cite>Randomized spectral sampling for efficient simulation of laser propagation through optical turbulence</cite>. <a href="https://doi.org/10.1364/JOSAB.36.003249">JOSA B paper</a>.</li>
+        <li>Wu, Ko &amp; Davis (2015), <cite>Determining the phase and amplitude distortion of a wavefront using a plenoptic sensor</cite>. <a href="https://doi.org/10.1364/JOSAA.32.000964">JOSA A paper</a>.</li>
+      </ul>
+      <p class="small-note">The original phase-screen code carries CC0 terms; the vendored plenoptic package retains its MIT license. See the <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/LICENSE">repository license</a> and <a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/third_party/PLENOPTIC_LICENSE">plenoptic license</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="section-wrap footer-inner"><p><strong>Phase-Screen Wavefront Studio</strong><br>Local simulation. Inspectable code. Explicit assumptions.</p><nav aria-label="Footer navigation"><a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio">Repository</a><a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/README.md">README</a><a href="https://github.com/WuUMD2018/Phase-Screen-Wavefront-Studio/blob/main/docs/SEO.md">Publishing this documentation</a><a href="sitemap.xml">Sitemap</a></nav></div>
+  </footer>
+</body>
+</html>

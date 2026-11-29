@@ -1,0 +1,152 @@
+{
+  "settings": {
+    "grid": 256,
+    "screens": 10,
+    "max_nfev": 75,
+    "design": true,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "cn2": [
+      1e-15,
+      3.1622776601683794e-15,
+      1e-14,
+      3.1622776601683796e-14,
+      1e-13
+    ]
+  },
+  "source_revision_before_changes": "c0eadd8b08598845a94f020b1adbd24fb71eec02",
+  "numerical_source_fingerprints": {
+    "wfs_core.py": "3ae0a503cce76c538686d382f9d7e2ca664e96ee4672851bc64958a774c5601a",
+    "wfs_models.py": "9b742962893bd98d10fabd1e7296a3ba5eb3c85e18539db0cf05f207f5f8cc76",
+    "propagation.py": "ea48bb789e21b94a61b623906e6072fb1f92c3232a4aeac4aa37f9e84f576465",
+    "phase_screens.py": "77ef29d6b9664a08da75a1801e960f962a8dc08ae55acf2b00468a88114a8bfc",
+    "plenoptic_studio/optics.py": "7ed0a328add8b638a5a11a57e897f0210472245df5075d371fea9ab7377af463"
+  },
+  "numerical_source_sha256_lf": {
+    "wfs_core.py": "b7676433f53757719cf3551beb9fa65c74f314e41c6650da9c9346aeba441d6e",
+    "wfs_models.py": "c9132af3b7950f37ede7343cc5f2414867cf25ed03e044c09a15db7661a7be41",
+    "propagation.py": "49ddb68bb0d57a810d2e86481f09ce6e3decaef07be5f535608dd7b776bf1fc5",
+    "phase_screens.py": "715d93c11ad9f061df516b673fb61ed507d43b4b574baa1e07f8675c065756f5",
+    "plenoptic_studio/optics.py": "58616c5f97af0b5c83ae66fd22ead7603349bae09c6c63c5172c26861419f147"
+  },
+  "packaging_environment": {
+    "python": "3.13.2",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2"
+  },
+  "transfer": {
+    "evaluated_heldout_cases": 8,
+    "paired_valid_count": 5,
+    "improved_count": 3,
+    "frozen_design_valid_count": 6
+  },
+  "main_case_count": 15,
+  "sensitivity_case_count": 11,
+  "main_case_elapsed_seconds_sum": 1372.5427740997984,
+  "rows": [
+    {
+      "cn2": 1e-15,
+      "realizations": 3,
+      "plane_wave_rytov_variance": 0.019909543851127042,
+      "plane_wave_fried_r0_m": 0.3124481627977559,
+      "automatic_eligible_count": 3,
+      "manual_passes_design_gates_count": 3,
+      "manual_plenoptic_rms_rad_median": 0.08618100616973658,
+      "manual_plenoptic_continuous_count": 3,
+      "manual_shack_hartmann_rms_rad_median": 0.2737873502096201,
+      "manual_shack_hartmann_continuous_count": 3,
+      "automatic_plenoptic_rms_rad_median": 0.07897848460675198,
+      "automatic_plenoptic_continuous_count": 3,
+      "automatic_shack_hartmann_rms_rad_median": 0.12704962652530513,
+      "automatic_shack_hartmann_continuous_count": 3,
+      "paired_eligible_mean_score_improvement_percent": [
+        28.732497711353822,
+        41.68796105122199,
+        44.19931163411623
+      ]
+    },
+    {
+      "cn2": 3.1622776601683794e-15,
+      "realizations": 3,
+      "plane_wave_rytov_variance": 0.06295950574456176,
+      "plane_wave_fried_r0_m": 0.1565950303645309,
+      "automatic_eligible_count": 3,
+      "manual_passes_design_gates_count": 3,
+      "manual_plenoptic_rms_rad_median": 0.17631166084059646,
+      "manual_plenoptic_continuous_count": 3,
+      "manual_shack_hartmann_rms_rad_median": 0.2932201762871047,
+      "manual_shack_hartmann_continuous_count": 3,
+      "automatic_plenoptic_rms_rad_median": 0.15904129135425127,
+      "automatic_plenoptic_continuous_count": 3,
+      "automatic_shack_hartmann_rms_rad_median": 0.20084156969534472,
+      "automatic_shack_hartmann_continuous_count": 3,
+      "paired_eligible_mean_score_improvement_percent": [
+        11.961119691333614,
+        20.253699526355437,
+        28.064714154568755
+      ]
+    },
+    {
+      "cn2": 1e-14,
+      "realizations": 3,
+      "plane_wave_rytov_variance": 0.19909543851127043,
+      "plane_wave_fried_r0_m": 0.07848343006817794,
+      "automatic_eligible_count": 2,
+      "manual_passes_design_gates_count": 2,
+      "manual_plenoptic_rms_rad_median": 1.4288060869086314,
+      "manual_plenoptic_continuous_count": 2,
+      "manual_shack_hartmann_rms_rad_median": 0.5575765450183262,
+      "manual_shack_hartmann_continuous_count": 2,
+      "automatic_plenoptic_rms_rad_median": 1.4049125312332316,
+      "automatic_plenoptic_continuous_count": 2,
+      "automatic_shack_hartmann_rms_rad_median": 0.5212110574144408,
+      "automatic_shack_hartmann_continuous_count": 2,
+      "paired_eligible_mean_score_improvement_percent": [
+        0.35207675781917586,
+        12.821024667182881
+      ]
+    },
+    {
+      "cn2": 3.1622776601683796e-14,
+      "realizations": 3,
+      "plane_wave_rytov_variance": 0.6295950574456176,
+      "plane_wave_fried_r0_m": 0.03933489320144959,
+      "automatic_eligible_count": 2,
+      "manual_passes_design_gates_count": 0,
+      "manual_plenoptic_rms_rad_median": 3.0895745526670115,
+      "manual_plenoptic_continuous_count": 2,
+      "manual_shack_hartmann_rms_rad_median": 4.056250731433373,
+      "manual_shack_hartmann_continuous_count": 2,
+      "automatic_plenoptic_rms_rad_median": 3.2821622159784853,
+      "automatic_plenoptic_continuous_count": 2,
+      "automatic_shack_hartmann_rms_rad_median": 0.8854875753469147,
+      "automatic_shack_hartmann_continuous_count": 2,
+      "paired_eligible_mean_score_improvement_percent": []
+    },
+    {
+      "cn2": 1e-13,
+      "realizations": 3,
+      "plane_wave_rytov_variance": 1.990954385112704,
+      "plane_wave_fried_r0_m": 0.01971414630865872,
+      "automatic_eligible_count": 0,
+      "manual_passes_design_gates_count": 0,
+      "manual_plenoptic_rms_rad_median": null,
+      "manual_plenoptic_continuous_count": 0,
+      "manual_shack_hartmann_rms_rad_median": null,
+      "manual_shack_hartmann_continuous_count": 0,
+      "automatic_plenoptic_rms_rad_median": null,
+      "automatic_plenoptic_continuous_count": 0,
+      "automatic_shack_hartmann_rms_rad_median": null,
+      "automatic_shack_hartmann_continuous_count": 0,
+      "paired_eligible_mean_score_improvement_percent": []
+    }
+  ],
+  "archive": "benchmark_data.zip",
+  "archive_sha256": "050f6c396eb011e4125909af682e0fe1a7a2946c78c31f7c6e9c8f38a9236e97",
+  "interpretation": "Per-realization bounded search; manual errors are estimates, not certified valid fits. Medians omit unavailable continuous RMS and must be read with their counts. No global optimum, strong-turbulence recovery, ensemble convergence or hardware accuracy is established."
+}

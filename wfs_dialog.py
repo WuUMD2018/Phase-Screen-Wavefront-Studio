@@ -73,7 +73,7 @@ class SensorDialog:
         self.geometry_text = tk.StringVar()
         self.max_value = tk.StringVar(value="1")
         self.percent = tk.DoubleVar(value=25)
-        self.max_nfev = tk.StringVar(value="25")
+        self.max_nfev = tk.StringVar(value="75")
         self.entries = {}
         self.editable = []
         self._layout()

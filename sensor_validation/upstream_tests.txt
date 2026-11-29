@@ -1,2 +1,5 @@
-.....................                           [100%]
-21 passed, 25 subtests passed in 58.75s
+Command: python -m unittest discover -s plenoptic_studio/tests -p test_optics.py -q
+----------------------------------------------------------------------
+Ran 21 tests in 57.283s
+
+OK

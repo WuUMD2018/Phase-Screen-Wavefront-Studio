@@ -16,3 +16,10 @@ dist/
 
 # Local simulator output
 results/
+
+# Expanded benchmark checkpoints are packaged losslessly in benchmark_data.zip.
+sensor_validation/turbulence_1km/cases/
+sensor_validation/turbulence_1km/results.json
+sensor_validation/turbulence_1km/sensitivity.json
+sensor_validation/turbulence_1km/transfer_validation.json
+sensor_validation/turbulence_1km/benchmark_script_executed.py
